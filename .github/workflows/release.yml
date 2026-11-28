@@ -1,0 +1,83 @@
+name: Release
+
+# Legt fuer jede neue signierte Version automatisch ein GitHub-Release an.
+# Ein Release entsteht nur, wenn Signatur (RSA-4096) und SHA-256 stimmen.
+on:
+  push:
+    branches: [main]
+    paths:
+      - update.txt
+      - update.txt.sig
+      - Abendrot.exe
+      - NEUERUNGEN.md
+      - .github/workflows/release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Signatur und Pruefsumme pruefen
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > oeffentlicher-schluessel.pem <<'PEM'
+          -----BEGIN PUBLIC KEY-----
+          MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAvi8a5/vOlj2i63EBWzm2
+          Fkzp8IHLYoRdQJgLGGhpYBbvhIJY4osSSznUP5XBmBbk0vlSbsvp2gloMEJbR8c7
+          B5ZQWWT0IBWhhYCMhsgXTGZp1YFbUIdLKiIbdgA3LMnoK8czLMkXXTsZFyWfUN4e
+          WN0h5GczzHaP205saex2U0Vl2xOc2gQBvz/q+XgbXEtODYrA0t9KKplpBV23Ykzp
+          ndRaZbw8Kww1BU9S+TjXOtKGEKkrWcqxRwhH/rsSofN+qOPSNwiBOFfkLpj8L307
+          Tkp8iIq3DRxiSSyAQ/ulFwNTwvvBMWHBdSh3Pp6fv0ndEN6KHdLvMXsZ4PNO4yqB
+          sxkKB8HKdp2YuHPYBRZrkXBkBRjTRwty3VSrIKVDHgIy2XskHgASeJcUTeUAvsKi
+          VfE7SUijgwps4YZv9I/XqgfQTuHep+fKd86GtGPOTJd8PWCzHUZAD1gfIx1RCMy0
+          2FwYvZrrb6fzkH0aFUZ2Xi61sY+m3cXsvcDEFIILa4ubWnjklprgPbHsS6wBkBAW
+          mMr2DpbPlhmsVB7K/XgjJ51kscZ3y600w64I3pjxo3dub9IRfqVlKn6B1eCIvUmj
+          aHU8ny6AaINaCZncn/wBxOO2Ax+S2WeO3jocfJJmH/ABHnM/1tBZ88M5XTAZbNfI
+          lUR1f/hZS0DKrx6RHuL5pvECAwEAAQ==
+          -----END PUBLIC KEY-----
+          PEM
+          openssl dgst -sha256 -verify oeffentlicher-schluessel.pem -signature <(base64 -d update.txt.sig) update.txt
+          VERSION=$(grep -E '^version=' update.txt | cut -d= -f2)
+          [[ "$VERSION" =~ ^[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}$ ]] || { echo "Version ungueltig"; exit 1; }
+          SHA=$(sha256sum Abendrot.exe | cut -d' ' -f1)
+          grep -qx "sha256=$SHA" update.txt || { echo "SHA-256 passt nicht zum Manifest"; exit 1; }
+          GROESSE=$(stat -c%s Abendrot.exe)
+          grep -qx "groesse=$GROESSE" update.txt || { echo "Groesse passt nicht zum Manifest"; exit 1; }
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "SHA=$SHA" >> "$GITHUB_ENV"
+
+      - name: Release anlegen
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "Release v$VERSION existiert bereits, nichts zu tun."
+            exit 0
+          fi
+          # Abschnitt "## x.y.z" aus NEUERUNGEN.md
+          awk -v v="## $VERSION" '$0==v{f=1;next} /^## /{f=0} f' NEUERUNGEN.md > neu.md || true
+          {
+            echo "**Abendrot $VERSION**, Bildschirmfarbe und Helligkeit nach Tageszeit, von Sphere Interactive."
+            echo
+            if [ -s neu.md ]; then echo "**Neu**"; cat neu.md; fi
+            echo "**Installieren:** \`Abendrot.exe\` herunterladen und starten, Standort wählen, «Installieren». Keine Adminrechte nötig."
+            echo "Beim allerersten Start eines Downloads zeigt Windows evtl. «Der Computer wurde durch Windows geschützt»: «Weitere Informationen» → «Trotzdem ausführen». Danach nie wieder."
+            echo "Bereits installierte Versionen aktualisieren sich automatisch."
+            echo
+            echo "**Prüfen:** SHA-256 von \`Abendrot.exe\`: \`$SHA\`"
+            echo "\`update.txt\` und \`update.txt.sig\` sind das RSA-4096-signierte Manifest, das auch die App prüft."
+          } > notes.md
+          gh release create "v$VERSION" Abendrot.exe update.txt update.txt.sig \
+            --title "Abendrot $VERSION" --notes-file notes.md --target "$GITHUB_SHA" --latest
