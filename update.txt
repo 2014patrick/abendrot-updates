@@ -1,0 +1,5 @@
+app=Abendrot
+version=1.0.0
+datei=Abendrot.exe
+sha256=568be28cdf66f73cad653012035636dd40c9799cf74898cb53536425c9515ac2
+groesse=199680
