@@ -10,6 +10,20 @@ Alle Versionen und Neuerungen: [Releases](https://github.com/2014patrick/abendro
 
 Starten, Standort wählen, «Installieren». Keine Adminrechte nötig. Installierte Versionen aktualisieren sich automatisch.
 
+Notfall: Startmenü → «Abendrot – Farben zurücksetzen» setzt die Bildschirmfarben sofort auf neutral.
+
+## Für Administratoren (stille Installation)
+
+| Befehl | Wirkung |
+|---|---|
+| `Abendrot.exe --installieren --still [--ort Bern] [--kein-autostart] [--keine-auto-updates] [--starten]` | Für das aktuelle Konto, ohne Fenster |
+| `Abendrot.exe --installieren --still --alle-benutzer [--ort Bern]` | Mit Adminrechten für alle Benutzer: Jeder bekommt Abendrot bei der Anmeldung im eigenen Profil (aktualisiert sich selbst) |
+| `Abendrot.exe --deinstallieren --still` | Für das aktuelle Konto entfernen |
+| `"%ProgramFiles%\Sphere Interactive\Abendrot\Abendrot.exe" --bereitstellung-entfernen --still` | Bereitstellung für alle Benutzer entfernen |
+
+Statt `--ort` gehen auch eigene Koordinaten: `--breite 47,29 --laenge 7,72`.
+Exitcodes: 0 gut, 1 Fehler, 2 ungültige Angaben, 3 laufendes Abendrot liess sich nicht beenden, 5 Adminrechte nötig.
+
 ## Was in diesem Repo liegt
 
 | Datei | Zweck |
