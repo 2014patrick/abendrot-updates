@@ -1,5 +1,10 @@
 # Abendrot – Neuerungen
 
+## 1.2.0
+- Abendrot kommt in den Microsoft Store («Abendrot – Bildschirmfarbe»). Die Store-Version ist von Microsoft signiert und startet auch mit der Windows-Funktion «Intelligente App-Steuerung». Dort kommen Updates über den Store, und «Mit Windows starten» schaltest du in den Windows-Einstellungen unter Apps → Autostart ein.
+- Diagnose und Selbsttest nennen die Variante (Download oder Microsoft Store).
+- Die Version von hier bleibt, wie sie ist, und aktualisiert sich weiterhin selbst.
+
 ## 1.1.0
 - Notfall-Eintrag im Startmenü «Abendrot – Farben zurücksetzen»: setzt alle Bildschirme sofort auf neutral, auch wenn Abendrot hängt. Nach einem unerwarteten Fehler startet Abendrot von selbst wieder.
 - Für den Winter: «Abend frühestens ab» und «Tag spätestens ab» (Weckzeit). Nur bei «Nach Sonne», standardmässig aus.

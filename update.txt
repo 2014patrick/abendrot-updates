@@ -1,5 +1,5 @@
 app=Abendrot
-version=1.1.0
+version=1.2.0
 datei=Abendrot.exe
-sha256=02190d3be3c000cbfb3f26f5f7c582e8710594c7e94da1022278a68e3df30fbc
-groesse=285184
+sha256=94cc50b53558de226e9ea6c26a4d5ec7d8594497aba46c790ef0264c472c24e1
+groesse=288768
